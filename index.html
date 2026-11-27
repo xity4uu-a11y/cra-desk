@@ -11,14 +11,15 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">CRA</div>
+        <div class="brand-mark" id="brandMark" aria-hidden="true">CRA</div>
         <div>
-          <div class="brand-title">CRA Desk <span class="badge-proto">Consultancy Prototype</span></div>
-          <div class="brand-sub">Regulation (EU) 2024/2847 &middot; Article 14 &middot; BSI TR-03183-2 &middot; Annex VII</div>
+          <div class="brand-title"><span id="brandNameText">CRA Desk</span> <span class="badge-proto" id="brandBadgeText">Consultancy Prototype</span></div>
+          <div class="brand-sub">Regulation (EU) 2024/2847 &middot; Article 14 &middot; BSI TR-03183-2 &middot; CSAF 2.0 VEX &middot; Annex VII</div>
         </div>
       </div>
 
       <div class="topbar-right">
+        <button id="btnWhiteLabelToggle" class="btn-wl" type="button" title="Preview how this portal looks branded with your consultancy name">White-Label Preview</button>
         <label class="client-switcher">
           <span class="client-switcher-label">SME Client Workspace</span>
           <select id="clientSelect" aria-label="Select SME client workspace">
@@ -31,6 +32,14 @@
           <span class="dot-green"></span>
           100% Browser-Local (No Upload)
         </div>
+      </div>
+    </div>
+    <div id="wlBar" class="wl-bar hidden">
+      <div class="container wl-bar-inner">
+        <span class="wl-label">White-Label Agency Preview:</span>
+        <input type="text" id="wlAgencyInput" class="wl-input" placeholder="Enter your consultancy name (e.g. SecuraPoint CRA Portal)" />
+        <input type="color" id="wlColorInput" value="#1d4ed8" title="Pick agency accent color" aria-label="Agency accent color" />
+        <button id="wlResetBtn" class="btn btn-sm btn-outline" type="button">Reset Default</button>
       </div>
     </div>
   </header>
@@ -80,6 +89,7 @@
         <div class="header-actions">
           <button id="btnLoadSample" class="btn btn-primary">Load Sample Embedded Firmware SBOM</button>
           <button id="btnCheckOsv" class="btn btn-secondary" disabled>Check Live CVEs (OSV.dev)</button>
+          <button id="btnExportCsaf" class="btn btn-outline" disabled>Export CSAF 2.0 VEX JSON</button>
           <button id="btnExportSbomAudit" class="btn btn-outline" disabled>Export Audit JSON</button>
         </div>
       </div>
@@ -402,6 +412,19 @@
       <div id="annexList" class="annex-list"></div>
     </section>
   </main>
+
+  <section class="pilot-band">
+    <div class="container pilot-inner">
+      <div>
+        <div class="pilot-title">Want this adapted to your consultancy templates or CI/CD pipeline?</div>
+        <div class="pilot-sub">Free 14-day white-label pilot for European CRA consultancies and SME hardware teams (EU-hosted multi-tenant version, custom BSI TR-03183 / CSAF 2.0 / GitLab CI workflows).</div>
+      </div>
+      <div class="pilot-actions">
+        <a id="btnPilotEmail" class="btn btn-primary" href="mailto:xity4uu@gmail.com?subject=CRA%20Desk%20White-Label%20Pilot%20Inquiry&body=Hi%20Muhammad%20Awais%2C%0A%0AI%20tried%20the%20CRA%20Desk%20prototype%20and%20would%20like%20to%20discuss%20a%20white-label%20pilot%20or%20custom%20workflow.%0A%0ACompany%3A%20%0ANumber%20of%20SME%20clients%20%2F%20products%3A%20%0AMost%20needed%20feature%3A%20">Request 14-Day Pilot</a>
+        <button id="btnCopyPilotEmail" class="btn btn-outline" type="button">Copy Email: xity4uu@gmail.com</button>
+      </div>
+    </div>
+  </section>
 
   <footer class="footer">
     <div class="container footer-inner">

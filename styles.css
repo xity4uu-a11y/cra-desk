@@ -157,6 +157,95 @@ body {
   background: #10b981;
 }
 
+.btn-wl {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-wl:hover {
+  background: #334155;
+}
+
+.wl-bar {
+  background: #1e293b;
+  border-top: 1px solid #334155;
+  padding: 10px 0;
+}
+
+.wl-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wl-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.wl-input {
+  flex: 1;
+  min-width: 240px;
+  max-width: 380px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.pilot-band {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 24px 0;
+  border-top: 1px solid #1e293b;
+}
+
+.pilot-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pilot-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pilot-sub {
+  font-size: 13px;
+  color: #94a3b8;
+  max-width: 680px;
+  margin-top: 3px;
+}
+
+.pilot-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pilot-band .btn-outline {
+  background: transparent;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+.pilot-band .btn-outline:hover {
+  background: #1e293b;
+}
+
 /* Status KPI strip */
 .status-strip {
   background: var(--surface);

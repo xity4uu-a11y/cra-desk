@@ -384,6 +384,7 @@ function renderSbomAudit(isSample = false) {
 
   document.getElementById("sbomResults").classList.remove("hidden");
   document.getElementById("btnCheckOsv").disabled = false;
+  document.getElementById("btnExportCsaf").disabled = false;
   document.getElementById("btnExportSbomAudit").disabled = false;
 
   const total = p.components.length || 1;
@@ -850,6 +851,130 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("btnCheckOsv").addEventListener("click", checkLiveOsv);
+
+  document.getElementById("btnExportCsaf").addEventListener("click", async () => {
+    if (!state.sbomParsed) return;
+    const profile = CLIENT_PROFILES[state.clientKey];
+    const nowIso = new Date().toISOString();
+    const csafDoc = {
+      document: {
+        category: "csaf_vex",
+        csaf_version: "2.0",
+        title: `${profile.name} — EU CRA Vulnerability Exploitability eXchange (VEX)`,
+        publisher: {
+          category: "vendor",
+          name: profile.name,
+          namespace: "https://xity4uu-a11y.github.io/cra-desk/"
+        },
+        tracking: {
+          id: `CRA-VEX-${Date.now()}`,
+          status: "draft",
+          version: "1",
+          initial_release_date: nowIso,
+          current_release_date: nowIso,
+          generator: {
+            engine: { name: "CRA Desk Prototype", version: "0.2.0" },
+            date: nowIso
+          }
+        },
+        notes: [
+          {
+            category: "general",
+            title: "Linked SBOM Integrity",
+            text: `Source ${state.sbomParsed.format} SBOM SHA-256: ${state.sbomHash}`
+          }
+        ]
+      },
+      product_tree: {
+        branches: [
+          {
+            category: "vendor",
+            name: profile.name,
+            branches: state.sbomParsed.components.map((c, idx) => ({
+              category: "product_version",
+              name: `${c.name}@${c.version || "unknown"}`,
+              product: {
+                product_id: `PID-${idx + 1}`,
+                name: `${c.name} ${c.version || ""}`.trim(),
+                product_identification_helper: c.purl ? { purl: c.purl } : undefined
+              }
+            }))
+          }
+        ]
+      },
+      vulnerabilities: state.advisories.map((adv) => {
+        const matchIdx = state.sbomParsed.components.findIndex(
+          (c) => c.name.toLowerCase() === adv.component.toLowerCase() && c.version === adv.version
+        );
+        const pid = matchIdx >= 0 ? `PID-${matchIdx + 1}` : "PID-1";
+        return {
+          cve: adv.id.startsWith("CVE-") ? adv.id : undefined,
+          ids: [{ system_name: "OSV", text: adv.id }],
+          title: `${adv.id} in ${adv.component}@${adv.version}`,
+          notes: [{ category: "summary", text: adv.summary }],
+          product_status: {
+            under_investigation: [pid]
+          },
+          threats: [
+            {
+              category: "impact",
+              details: `CRA Article 14 triage pending (Severity: ${adv.severity || "TBD"})`
+            }
+          ]
+        };
+      })
+    };
+    downloadJson(`cra-csaf-2.0-vex-${Date.now()}.json`, csafDoc);
+  });
+
+  // White-Label Agency Preview Toggle
+  const wlToggle = document.getElementById("btnWhiteLabelToggle");
+  const wlBar = document.getElementById("wlBar");
+  const wlInput = document.getElementById("wlAgencyInput");
+  const wlColor = document.getElementById("wlColorInput");
+  const wlReset = document.getElementById("wlResetBtn");
+
+  wlToggle.addEventListener("click", () => {
+    wlBar.classList.toggle("hidden");
+    if (!wlBar.classList.contains("hidden")) wlInput.focus();
+  });
+
+  wlInput.addEventListener("input", () => {
+    const val = wlInput.value.trim();
+    document.getElementById("brandNameText").textContent = val || "CRA Desk";
+    document.getElementById("brandBadgeText").textContent = val ? "White-Label Client Portal" : "Consultancy Prototype";
+    const initials = val
+      ? val
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || "")
+          .join("")
+      : "CRA";
+    document.getElementById("brandMark").textContent = initials || "CRA";
+  });
+
+  wlColor.addEventListener("input", () => {
+    document.documentElement.style.setProperty("--cobalt", wlColor.value);
+    document.documentElement.style.setProperty("--cobalt-hover", wlColor.value);
+  });
+
+  wlReset.addEventListener("click", () => {
+    wlInput.value = "";
+    wlColor.value = "#1d4ed8";
+    document.getElementById("brandNameText").textContent = "CRA Desk";
+    document.getElementById("brandBadgeText").textContent = "Consultancy Prototype";
+    document.getElementById("brandMark").textContent = "CRA";
+    document.documentElement.style.setProperty("--cobalt", "#1d4ed8");
+    document.documentElement.style.setProperty("--cobalt-hover", "#1e40af");
+  });
+
+  // Copy Pilot Email Button
+  document.getElementById("btnCopyPilotEmail").addEventListener("click", async () => {
+    await navigator.clipboard.writeText("xity4uu@gmail.com");
+    const b = document.getElementById("btnCopyPilotEmail");
+    b.textContent = "Copied: xity4uu@gmail.com";
+    setTimeout(() => (b.textContent = "Copy Email: xity4uu@gmail.com"), 1800);
+  });
 
   document.getElementById("btnExportSbomAudit").addEventListener("click", () => {
     if (!state.sbomParsed) return;
