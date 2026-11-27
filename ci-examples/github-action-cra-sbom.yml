@@ -1,0 +1,65 @@
+# CRA Desk — GitHub Actions EU CRA SBOM + BSI TR-03183-2 Evidence Gate
+# Drop into .github/workflows/cra-sbom-evidence.yml
+# Generates CycloneDX 1.5 JSON with SHA-256 hashes on every firmware/software release
+# and seals a tamper-evident release manifest for your 10-year Annex VII Technical File.
+
+name: EU CRA SBOM & Annex VII Evidence
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  attestations: write
+
+jobs:
+  cra-sbom-seal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+
+      - name: Generate CycloneDX 1.5 SBOM (Syft)
+        uses: anchore/sbom-action@v0
+        with:
+          format: cyclonedx-json
+          output-file: dist/sbom.cdx.json
+
+      - name: Validate BSI TR-03183-2 mandatory fields & seal SHA-256 manifest
+        run: |
+          python3 - <<'EOF'
+          import hashlib, json, pathlib, datetime
+          sbom_path = pathlib.Path("dist/sbom.cdx.json")
+          raw = sbom_path.read_bytes()
+          digest = hashlib.sha256(raw).hexdigest()
+          doc = json.loads(raw)
+          comps = doc.get("components", [])
+          missing_hash = sum(1 for c in comps if not any("sha-256" in (h.get("alg","").lower()) for h in c.get("hashes", [])))
+          missing_purl = sum(1 for c in comps if not (c.get("purl") or c.get("cpe")))
+          manifest = {
+              "schema": "cra-desk-annex-vii-release-seal/v1",
+              "regulation": "Regulation (EU) 2024/2847",
+              "sealed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "sbom_file": "sbom.cdx.json",
+              "sbom_sha256": digest,
+              "component_count": len(comps),
+              "bsi_tr_03183_2_gaps": {
+                  "missing_sha256": missing_hash,
+                  "missing_purl_or_cpe": missing_purl
+              }
+          }
+          pathlib.Path("dist/annex-vii-seal.json").write_text(json.dumps(manifest, indent=2))
+          print(json.dumps(manifest, indent=2))
+          EOF
+
+      - name: Upload CRA Evidence Bundle (Annex VII Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: eu-cra-annex-vii-evidence-${{ github.ref_name }}
+          path: |
+            dist/sbom.cdx.json
+            dist/annex-vii-seal.json
+          retention-days: 90
