@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRA Desk — EU Cyber Resilience Act Consultancy Workbench (Prototype)</title>
+  <meta name="description" content="Client-side EU Cyber Resilience Act (Regulation 2024/2847) workbench for consultancies and SME manufacturers: CycloneDX/SPDX SBOM BSI TR-03183-2 audit, 24-hour Article 14 ENISA SRP drafting, Annex III/IV classification, and 10-year Annex VII technical file builder." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CRA</div>
+        <div>
+          <div class="brand-title">CRA Desk <span class="badge-proto">Consultancy Prototype</span></div>
+          <div class="brand-sub">Regulation (EU) 2024/2847 &middot; Article 14 &middot; BSI TR-03183-2 &middot; Annex VII</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <label class="client-switcher">
+          <span class="client-switcher-label">SME Client Workspace</span>
+          <select id="clientSelect" aria-label="Select SME client workspace">
+            <option value="alpen">AlpenSense GmbH — Industrial Modbus Gateway (Class I)</option>
+            <option value="nordic">NordicDrive B.V. — Smart EV Charger Firmware (Default)</option>
+            <option value="custom">New SME Client — Custom Assessment</option>
+          </select>
+        </label>
+        <div class="privacy-pill" title="All SBOM parsing, SHA-256 hashing, and Annex VII exports happen locally in your browser">
+          <span class="dot-green"></span>
+          100% Browser-Local (No Upload)
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="status-strip">
+    <div class="container status-grid">
+      <div class="stat-card">
+        <div class="stat-label">Art. 14 Reporting Status</div>
+        <div class="stat-value text-crimson">LIVE (Since 11 Sept 2026)</div>
+        <div class="stat-meta">24h Early Warning &middot; 72h Notification &middot; No legacy grandfathering</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Full CE Marking Deadline</div>
+        <div class="stat-value" id="ceCountdown">11 Dec 2027</div>
+        <div class="stat-meta">Annex VII 10-year Technical File + 5-year min. support</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">BSI TR-03183-2 SBOM Score</div>
+        <div class="stat-value" id="kpiSbomScore">--</div>
+        <div class="stat-meta" id="kpiSbomMeta">Load sample or drop CycloneDX / SPDX JSON</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Annex VII Readiness</div>
+        <div class="stat-value" id="kpiAnnexScore">3 / 8 Ready</div>
+        <div class="stat-meta" id="kpiAnnexMeta">SHA-256 manifest generated on export</div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs-bar" aria-label="Workbench sections">
+    <div class="container tabs-inner">
+      <button class="tab-btn active" data-tab="sbom">1. SBOM &amp; BSI TR-03183-2 Audit</button>
+      <button class="tab-btn" data-tab="article14">2. Article 14 ENISA 24h Workbench</button>
+      <button class="tab-btn" data-tab="classifier">3. Annex III/IV Classifier &amp; SECURE Grant</button>
+      <button class="tab-btn" data-tab="annex7">4. 10-Year Annex VII Technical File</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- TAB 1: SBOM AUDIT -->
+    <section id="tab-sbom" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h1>SBOM &amp; BSI TR-03183-2 Readiness Audit</h1>
+          <p>Drop any CycloneDX (1.4–1.6) or SPDX (2.2–2.3) JSON file to validate mandatory CRA / BSI TR-03183-2 fields, inspect dependencies, check live CVEs via OSV.dev, and open a pre-filled Article 14 draft in one click.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btnLoadSample" class="btn btn-primary">Load Sample Embedded Firmware SBOM</button>
+          <button id="btnCheckOsv" class="btn btn-secondary" disabled>Check Live CVEs (OSV.dev)</button>
+          <button id="btnExportSbomAudit" class="btn btn-outline" disabled>Export Audit JSON</button>
+        </div>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload CycloneDX or SPDX JSON SBOM file">
+        <input type="file" id="sbomFileInput" accept=".json,.cdx.json,.spdx.json" hidden />
+        <div class="drop-zone-title">Drop CycloneDX or SPDX JSON file here, or click to select</div>
+        <div class="drop-zone-sub">Parsed completely inside your browser memory. Nothing is transmitted unless you explicitly click "Check Live CVEs (OSV.dev)".</div>
+      </div>
+
+      <div id="sbomResults" class="hidden">
+        <div class="audit-summary-bar">
+          <div>
+            <span class="meta-label">Detected Format:</span>
+            <strong id="sbomFormat" class="mono">-</strong>
+          </div>
+          <div>
+            <span class="meta-label">Components:</span>
+            <strong id="sbomCount" class="mono">0</strong>
+          </div>
+          <div>
+            <span class="meta-label">BSI TR-03183-2 Compliance:</span>
+            <strong id="sbomCompliancePct" class="mono">0%</strong>
+          </div>
+          <div>
+            <span class="meta-label">SHA-256 Digest:</span>
+            <code id="sbomHash" class="mono hash-chip">-</code>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>BSI TR-03183-2 Mandatory Field Checklist</h2>
+            <ul id="bsiChecksList" class="check-list"></ul>
+          </div>
+          <div class="card">
+            <h2>Vulnerability Triage &amp; Article 14 Escalation</h2>
+            <p class="muted-sm" id="osvStatus">Click "Check Live CVEs (OSV.dev)" to query public advisories for detected components, or inspect known baseline advisories below.</p>
+            <div id="cveList" class="cve-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h2>Component Inventory &amp; Field Gaps</h2>
+            <input type="search" id="componentFilter" class="input-sm" placeholder="Filter by component, PURL, or missing field..." />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Version</th>
+                  <th>Supplier / Author</th>
+                  <th>SHA-256 Hash</th>
+                  <th>License</th>
+                  <th>PURL / CPE</th>
+                  <th>TR-03183-2 Gaps</th>
+                </tr>
+              </thead>
+              <tbody id="componentsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ARTICLE 14 ENISA WORKBENCH -->
+    <section id="tab-article14" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Article 14 ENISA SRP 24-Hour Reporting Workbench</h1>
+          <p>Structure mandatory 24-hour Early Warnings, 72-hour Vulnerability Notifications, and 14-day Final Reports under Regulation (EU) 2024/2847 Article 14 with automatic CSIRT routing and cryptographic digesting.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btnPrefillExploit" class="btn btn-secondary">Load Sample Exploited CVE</button>
+          <button id="btnDownloadArt14" class="btn btn-primary">Download ENISA SRP JSON</button>
+          <button id="btnPrintArt14" class="btn btn-outline">Print / Save PDF Dossier</button>
+        </div>
+      </div>
+
+      <div class="deadline-banner">
+        <div class="deadline-step">
+          <div class="step-tag tag-red">STAGE 1 &middot; 24 HOURS</div>
+          <div class="step-title">Early Warning (Art. 14(2)(a))</div>
+          <div class="step-time mono" id="dl24h">-</div>
+          <div class="step-note">Actively exploited vulnerability &amp; Member States affected</div>
+        </div>
+        <div class="deadline-step">
+          <div class="step-tag tag-amber">STAGE 2 &middot; 72 HOURS</div>
+          <div class="step-title">Vulnerability Notification (Art. 14(2)(b))</div>
+          <div class="step-time mono" id="dl72h">-</div>
+          <div class="step-note">General info, nature of exploit, corrective &amp; mitigating measures</div>
+        </div>
+        <div class="deadline-step">
+          <div class="step-tag tag-blue">STAGE 3 &middot; 14 DAYS</div>
+          <div class="step-title">Final Report (Art. 14(2)(c))</div>
+          <div class="step-time mono" id="dl14d">-</div>
+          <div class="step-note">Severity, threat actor info (if known), permanent patch verified</div>
+        </div>
+      </div>
+
+      <div class="grid-2-uneven">
+        <form id="art14Form" class="card form-grid">
+          <h2>Notification Fields (Article 14(2))</h2>
+
+          <div class="field-row">
+            <label>
+              <span>Notification Stage</span>
+              <select id="fStage">
+                <option value="EARLY_WARNING_24H">Stage 1: 24-Hour Early Warning (Art. 14(2)(a))</option>
+                <option value="VULN_NOTIFICATION_72H">Stage 2: 72-Hour Vulnerability Notification (Art. 14(2)(b))</option>
+                <option value="FINAL_REPORT_14D">Stage 3: 14-Day Final Report (Art. 14(2)(c))</option>
+              </select>
+            </label>
+            <label>
+              <span>Awareness Timestamp (UTC)</span>
+              <input type="datetime-local" id="fAwareAt" />
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label>
+              <span>Manufacturer Legal Entity</span>
+              <input type="text" id="fManufacturer" value="AlpenSense GmbH" />
+            </label>
+            <label>
+              <span>Coordinator CSIRT (Lead Establishment)</span>
+              <select id="fCsirt">
+                <option value="DE-BSI-CERT-Bund">Germany — BSI CERT-Bund</option>
+                <option value="NL-NCSC">Netherlands — NCSC-NL</option>
+                <option value="FR-ANSSI-CERT-FR">France — ANSSI / CERT-FR</option>
+                <option value="AT-CERT">Austria — CERT.at</option>
+                <option value="BE-CCB">Belgium — CCB / CERT.be</option>
+                <option value="IT-ACN-CSIRT">Italy — ACN / CSIRT Italia</option>
+                <option value="ES-INCIBE-CERT">Spain — INCIBE-CERT</option>
+                <option value="CH-NCSC-EU-REP">Switzerland (via EU Authorised Rep)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label>
+              <span>Product with Digital Elements (PDE) &amp; Model</span>
+              <input type="text" id="fProduct" value="AlpenGate M400 Industrial Modbus/MQTT Gateway" />
+            </label>
+            <label>
+              <span>Affected Firmware / Software Versions</span>
+              <input type="text" id="fVersions" value="v2.1.0 through v2.4.2" />
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label>
+              <span>CVE / Advisory Identifier</span>
+              <input type="text" id="fCve" value="CVE-2024-3094-DEMO / OpenSSL 3.0.12" />
+            </label>
+            <label>
+              <span>Actively Exploited in the Wild?</span>
+              <select id="fExploited">
+                <option value="YES_CONFIRMED">Yes — Confirmed active exploitation</option>
+                <option value="YES_SUSPECTED">Suspected — High-confidence telemetry</option>
+                <option value="SEVERE_INCIDENT">Severe security incident impacting product</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            <span>EU Member States Where Product Was Made Available</span>
+            <div class="checkbox-pills" id="memberStates">
+              <label><input type="checkbox" value="DE" checked /> DE</label>
+              <label><input type="checkbox" value="AT" checked /> AT</label>
+              <label><input type="checkbox" value="NL" checked /> NL</label>
+              <label><input type="checkbox" value="FR" /> FR</label>
+              <label><input type="checkbox" value="BE" /> BE</label>
+              <label><input type="checkbox" value="IT" /> IT</label>
+              <label><input type="checkbox" value="ES" /> ES</label>
+              <label><input type="checkbox" value="PL" /> PL</label>
+              <label><input type="checkbox" value="SE" /> SE</label>
+              <label><input type="checkbox" value="EU_ALL" /> All EEA</label>
+            </div>
+          </label>
+
+          <label>
+            <span>Technical Summary &amp; Exploit Vector</span>
+            <textarea id="fSummary" rows="3">Remote buffer over-read in embedded TLS/HTTP management endpoint allowing unauthenticated crash or memory disclosure on exposed industrial gateways.</textarea>
+          </label>
+
+          <label>
+            <span>Corrective / Mitigating Measures &amp; User Advisory Status</span>
+            <textarea id="fMitigation" rows="3">Immediate workaround published: restrict port 443 management interface to local VLAN. Patched firmware v2.4.3 signed and staged for OTA deployment within 48 hours.</textarea>
+          </label>
+        </form>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h2>Live ENISA SRP Payload Preview</h2>
+            <button id="btnCopyArt14" class="btn btn-sm btn-outline">Copy JSON</button>
+          </div>
+          <div class="digest-box">
+            <span class="meta-label">Tamper-Evident SHA-256 Digest:</span>
+            <code id="art14Hash" class="mono">Computing...</code>
+          </div>
+          <pre id="art14Preview" class="code-preview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLASSIFIER & EU SECURE GRANT -->
+    <section id="tab-classifier" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>CRA Product Classifier (Annex III / IV) &amp; EU SECURE Grant Estimator</h1>
+          <p>Determine your SME client's statutory conformity assessment route and estimate 50% EU SECURE co-funding (up to EUR 30,000 per eligible SME).</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card form-grid">
+          <h2>Product Classification Inputs</h2>
+          <label>
+            <span>Primary Product Function / Category</span>
+            <select id="cCategory">
+              <option value="default">General IoT / Smart Sensor / SaaS-connected Device / Standard Firmware (Default)</option>
+              <option value="class1_iam">Identity Management, Auth Systems, Password Managers (Annex III Class I)</option>
+              <option value="class1_net">Routers, Modems, Industrial Gateways, Switches, Network Management (Annex III Class I)</option>
+              <option value="class1_sec">SIEM, Boot Managers, PKI, Microcontrollers with Security Features (Annex III Class I)</option>
+              <option value="class1_iot">Smart Home Locks, Alarms, Cameras, Baby Monitors, Wearables (Annex III Class I)</option>
+              <option value="class2_fw">Firewalls, IDS/IPS, Hypervisors, Container Runtimes (Annex III Class II)</option>
+              <option value="class2_hw">Tamper-Resistant Microprocessors / Industrial Security Modules (Annex III Class II)</option>
+              <option value="critical">Hardware Security Boxes, Smart Meter Gateways, Smartcards (Annex IV Critical)</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Will the manufacturer apply full Harmonized European Standards (hEN)?</span>
+            <select id="cHarmonized">
+              <option value="yes">Yes — Full compliance with harmonized standards once published</option>
+              <option value="no">No / Partial — Custom or non-harmonized security architecture</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Expected Product Support Lifetime (Years)</span>
+            <input type="number" id="cSupportYears" min="1" max="15" value="5" />
+          </label>
+
+          <hr class="divider" />
+
+          <h2>EU SECURE Grant Calculator (SMEs &lt; 250 Staff)</h2>
+          <label>
+            <span>Estimated Total CRA Readiness Project Budget (EUR)</span>
+            <input type="number" id="cBudget" min="5000" max="150000" step="1000" value="48000" />
+          </label>
+          <p class="muted-sm">EU SECURE Cascade Funding co-finances up to 50% of eligible SME readiness, SBOM automation, gap assessments, and compliance tooling costs up to a EUR 30,000 cap per beneficiary.</p>
+        </div>
+
+        <div class="card">
+          <h2>Statutory Assessment Output</h2>
+          <div id="classBadge" class="class-banner">DEFAULT CATEGORY</div>
+
+          <dl class="spec-list">
+            <dt>Conformity Assessment Route</dt>
+            <dd id="outRoute">-</dd>
+
+            <dt>Notified Body Mandatory?</dt>
+            <dd id="outNotified">-</dd>
+
+            <dt>Support Period Requirement</dt>
+            <dd id="outSupport">-</dd>
+
+            <dt>Maximum Statutory Penalty</dt>
+            <dd id="outPenalty">Up to EUR 15,000,000 or 2.5% global annual turnover (Annex I essential requirements)</dd>
+          </dl>
+
+          <div class="grant-box">
+            <div class="grant-title">EU SECURE SME Co-Funding Breakdown</div>
+            <div class="grant-grid">
+              <div>
+                <div class="meta-label">Total Project Cost</div>
+                <div class="grant-num mono" id="gTotal">EUR 48,000</div>
+              </div>
+              <div>
+                <div class="meta-label">Est. EU SECURE Grant (50%, max 30k)</div>
+                <div class="grant-num mono text-green" id="gGrant">EUR 24,000</div>
+              </div>
+              <div>
+                <div class="meta-label">SME Net Out-of-Pocket</div>
+                <div class="grant-num mono" id="gNet">EUR 24,000</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ANNEX VII TECHNICAL FILE -->
+    <section id="tab-annex7" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>10-Year Annex VII Technical File Builder</h1>
+          <p>Track all 8 mandatory technical documentation artifacts required under Regulation (EU) 2024/2847 Annex VII. Export a versioned JSON dossier sealed with a SHA-256 manifest for 10-year retention.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btnExportAnnex7" class="btn btn-primary">Export Sealed Annex VII Dossier (JSON + SHA-256)</button>
+          <button id="btnPrintAnnex7" class="btn btn-outline">Print Audit Summary</button>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-meta">
+          <span id="annexProgressLabel">3 of 8 mandatory Annex VII sections Audit-Ready (38%)</span>
+          <span class="mono" id="annexManifestHash">Manifest hash updates automatically</span>
+        </div>
+        <div class="progress-track">
+          <div id="annexProgressFill" class="progress-fill" style="width: 38%"></div>
+        </div>
+      </div>
+
+      <div id="annexList" class="annex-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>CRA Desk Prototype</strong> &middot; Built for boutique European cybersecurity consultancies managing SME EU CRA compliance.
+      </div>
+      <div>
+        100% client-side execution &middot; Pilot feedback: <a href="mailto:awaissumro3274@gmail.com">awaissumro3274@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
