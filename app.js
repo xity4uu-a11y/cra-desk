@@ -1,4 +1,4 @@
-/* CRA Desk — 100% Client-Side EU CRA Consultancy Workbench */
+/* CRA Desk — EU Cyber Resilience Act Compliance Platform (Client-Side Engine) */
 
 const CLIENT_PROFILES = {
   alpen: {
@@ -22,8 +22,8 @@ const CLIENT_PROFILES = {
     annexStatuses: ["ready", "in_progress", "ready", "ready", "missing", "missing", "in_progress", "missing"]
   },
   custom: {
-    name: "Acme Embedded Systems GmbH",
-    product: "Connected Device Model X1",
+    name: "European Embedded OEM GmbH",
+    product: "Connected Industrial Controller X1",
     versions: "v1.0.0",
     csirt: "DE-BSI-CERT-Bund",
     category: "default",
@@ -127,11 +127,19 @@ const SAMPLE_CYCLONEDX = {
 
 const KNOWN_BASELINE_ADVISORIES = [
   {
+    id: "CVE-2023-48795",
+    component: "dropbear",
+    version: "2022.83",
+    severity: "HIGH (Terrapin SSH)",
+    summary: "Prefix truncation attack on SSH binary packet protocol (Terrapin) affecting Dropbear prior to 2024.84.",
+    url: "https://osv.dev/vulnerability/CVE-2023-48795"
+  },
+  {
     id: "CVE-2024-0727",
     component: "openssl",
     version: "3.0.12",
-    severity: "MEDIUM / HIGH CONTEXT",
-    summary: "Processing a maliciously formatted PKCS12 file may trigger null pointer dereference (DoS) in OpenSSL 3.0.x prior to 3.0.13.",
+    severity: "MEDIUM",
+    summary: "Malformed PKCS12 input triggers null pointer dereference (DoS) in OpenSSL 3.0.x prior to 3.0.13.",
     url: "https://osv.dev/vulnerability/CVE-2024-0727"
   },
   {
@@ -139,16 +147,8 @@ const KNOWN_BASELINE_ADVISORIES = [
     component: "curl",
     version: "8.4.0",
     severity: "MEDIUM",
-    summary: "Cookie domain validation flaw in curl 8.4.0 allowing mixed-case PSL bypass; fixed in curl 8.5.0.",
+    summary: "Cookie domain validation flaw in curl 8.4.0 allowing mixed-case PSL bypass; remediated in curl 8.5.0.",
     url: "https://osv.dev/vulnerability/CVE-2023-46218"
-  },
-  {
-    id: "CVE-2023-48795",
-    component: "dropbear",
-    version: "2022.83",
-    severity: "HIGH (Terrapin SSH)",
-    summary: "Prefix truncation attack on SSH binary packet protocol (Terrapin) in Dropbear prior to 2024.84.",
-    url: "https://osv.dev/vulnerability/CVE-2023-48795"
   }
 ];
 
@@ -157,21 +157,21 @@ const ANNEX_VII_SECTIONS = [
     id: "sec1",
     ref: "Annex VII, Point 1",
     title: "General Product Description, Intended Purpose & Software Versions",
-    desc: "Hardware/software architecture, connectivity interfaces, firmware versioning scheme, and user instructions.",
-    note: "AlpenGate M400 v2.4.2 architecture spec & interface matrix uploaded."
+    desc: "Hardware/software architecture, network interfaces, firmware versioning scheme, and user security instructions.",
+    note: "AlpenGate M400 v2.4.2 architecture spec and interface matrix attached."
   },
   {
     id: "sec2",
     ref: "Annex VII, Point 2",
     title: "Cybersecurity Risk Assessment (Article 13(2))",
-    desc: "Threat model mapping product attack surfaces to every Annex I Part I essential cybersecurity requirement.",
+    desc: "Threat model mapping product attack surfaces to all Annex I Part I essential cybersecurity requirements.",
     note: "STRIDE threat model mapped against Annex I Part I controls."
   },
   {
     id: "sec3",
     ref: "Annex VII, Point 3",
     title: "Support Period Determination (Minimum 5 Years)",
-    desc: "Documented rationale for security update lifecycle duration and end-of-support disclosure to buyers.",
+    desc: "Documented rationale for security update lifecycle duration and clear buyer end-of-support notice.",
     note: "5-year minimum patch commitment (2026-2031) signed off by engineering."
   },
   {
@@ -179,37 +179,44 @@ const ANNEX_VII_SECTIONS = [
     ref: "Annex VII, Point 4",
     title: "Software Bill of Materials (SBOM — Annex I Part II)",
     desc: "Machine-readable CycloneDX/SPDX SBOM covering top-level dependencies and BSI TR-03183-2 fields.",
-    note: "CycloneDX 1.5 generated in CI; fixing missing SHA-256 on mosquitto & dropbear."
+    note: "CycloneDX 1.5 generated in CI; remediating missing SHA-256 on mosquitto & dropbear."
   },
   {
     id: "sec5",
     ref: "Annex VII, Point 5",
     title: "Vulnerability Handling & Article 14 ENISA Reporting Procedure",
     desc: "Coordinated Vulnerability Disclosure (CVD) policy, security.txt contact, and 24h/72h/14d ENISA SRP playbook.",
-    note: "BSI CERT-Bund escalation workflow drafted; dry run pending."
+    note: "BSI CERT-Bund escalation workflow configured; tabletop dry run scheduled."
   },
   {
     id: "sec6",
     ref: "Annex VII, Point 6",
     title: "Applied Harmonized Standards & Technical Specifications",
-    desc: "List of applied standards (IEC 62443-4-2, ETSI EN 303 645, BSI TR-03183) or alternative compliance rationale.",
+    desc: "Applied standards (IEC 62443-4-2, ETSI EN 303 645, BSI TR-03183) or documented equivalence controls.",
     note: "Mapping IEC 62443-4-2 SL2 controls to CRA Annex I."
   },
   {
     id: "sec7",
     ref: "Annex VII, Point 7",
     title: "Verification, Penetration Test & Static Analysis Reports",
-    desc: "Evidence proving essential requirements were verified before placing the product on the EU market.",
-    note: "External embedded firmware pentest scheduled for Q1."
+    desc: "Objective verification evidence proving essential requirements were met prior to EU market placement.",
+    note: "External embedded firmware penetration test scheduled for Q1."
   },
   {
     id: "sec8",
     ref: "Annex VII, Point 8",
     title: "EU Declaration of Conformity (Annex V) & CE Marking Sign-Off",
     desc: "Signed EU DoC retained alongside the technical file for 10 years after placing on the market.",
-    note: "Awaiting final SBOM remediation and pentest sign-off."
+    note: "Pending final SBOM SHA-256 completion and pentest sign-off."
   }
 ];
+
+const DEFAULT_BRAND_SVG = `
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <path d="M12 2.5L20 7V17L12 21.5L4 17V7L12 2.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M12 6.5L16.5 9V15L12 17.5L7.5 15V9L12 6.5Z" fill="currentColor" opacity="0.22"/>
+    <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+  </svg>`;
 
 let state = {
   clientKey: "alpen",
@@ -220,7 +227,6 @@ let state = {
   annexState: []
 };
 
-/* Helpers */
 async function sha256Hex(text) {
   const bytes = new TextEncoder().encode(text);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -253,7 +259,6 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-/* Countdown to Dec 11, 2027 */
 function updateCeCountdown() {
   const target = new Date("2027-12-11T00:00:00Z");
   const now = new Date();
@@ -262,27 +267,18 @@ function updateCeCountdown() {
   if (el) el.textContent = `11 Dec 2027 (${days} days)`;
 }
 
-/* Tabs */
-function initTabs() {
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      switchTab(btn.dataset.tab);
-    });
-  });
-}
-
 function switchTab(tabId) {
-  document.querySelectorAll(".tab-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === tabId);
+  document.querySelectorAll(".tab-pill").forEach((b) => {
+    const active = b.dataset.tab === tabId;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", active ? "true" : "false");
   });
   document.querySelectorAll(".tab-panel").forEach((p) => {
     p.classList.toggle("active", p.id === `tab-${tabId}`);
   });
 }
 
-/* SBOM Parser (CycloneDX + SPDX) */
 function parseSbomDocument(json) {
-  // CycloneDX
   if (json.bomFormat === "CycloneDX" || Array.isArray(json.components)) {
     const components = (json.components || []).map((c) => {
       const supplier = c.supplier?.name || c.author || c.publisher || "";
@@ -322,7 +318,6 @@ function parseSbomDocument(json) {
     };
   }
 
-  // SPDX
   if (json.spdxVersion || Array.isArray(json.packages)) {
     const components = (json.packages || []).map((p) => {
       const supplier = p.supplier && p.supplier !== "NOASSERTION" ? p.supplier.replace(/^Organization:\s*/i, "") : "";
@@ -368,7 +363,6 @@ async function loadSbomObject(jsonObj, isSample = false) {
   state.sbomParsed = parsed;
   state.sbomHash = await sha256Hex(JSON.stringify(jsonObj));
 
-  // Match baseline advisories for sample or matching names/versions
   state.advisories = KNOWN_BASELINE_ADVISORIES.filter((adv) =>
     parsed.components.some(
       (c) => c.name.toLowerCase() === adv.component && c.version === adv.version
@@ -405,7 +399,6 @@ function renderSbomAudit(isSample = false) {
     { label: "Machine-Readable PURL / CPE", pass: withPurl === p.components.length, detail: `${withPurl}/${p.components.length}` }
   ];
 
-  // Weighted compliance score
   const scoreParts = [
     p.hasCreator ? 1 : 0,
     p.hasTimestamp ? 1 : 0,
@@ -423,23 +416,22 @@ function renderSbomAudit(isSample = false) {
   document.getElementById("sbomCompliancePct").textContent = `${scorePct}%`;
   document.getElementById("sbomHash").textContent = state.sbomHash.slice(0, 24) + "...";
 
-  document.getElementById("kpiSbomScore").textContent = `${scorePct}% (${p.components.length} pkgs)`;
-  document.getElementById("kpiSbomScore").className =
-    "stat-value " + (scorePct >= 90 ? "text-green" : scorePct >= 70 ? "text-amber" : "text-crimson");
-  document.getElementById("kpiSbomMeta").textContent = `${p.format} · ${p.components.length - withHash} missing SHA-256`;
+  const kpiEl = document.getElementById("kpiSbomScore");
+  kpiEl.textContent = `${scorePct}% (${p.components.length} pkgs)`;
+  kpiEl.className = "mini-kpi-val " + (scorePct >= 90 ? "text-green" : scorePct >= 70 ? "text-amber" : "text-red");
 
   const listEl = document.getElementById("bsiChecksList");
   listEl.innerHTML = checks
     .map((chk) => {
       const cls = chk.pass ? "pill-pass" : "pill-warn";
-      const txt = chk.pass ? `PASS (${chk.detail})` : `GAP (${chk.detail})`;
+      const txt = chk.pass ? `Pass (${chk.detail})` : `Gap (${chk.detail})`;
       return `<li class="check-item"><span>${escapeHtml(chk.label)}</span><span class="pill ${cls}">${escapeHtml(txt)}</span></li>`;
     })
     .join("");
 
   if (isSample) {
     document.getElementById("osvStatus").textContent =
-      "Showing known baseline advisories for sample firmware. Click 'Check Live CVEs (OSV.dev)' to query Google OSV live.";
+      "Showing matched baseline advisories for sample firmware. Click 'Check Live CVEs (OSV.dev)' to query live public advisories.";
   }
 
   renderAdvisories();
@@ -449,7 +441,7 @@ function renderSbomAudit(isSample = false) {
 function renderAdvisories() {
   const box = document.getElementById("cveList");
   if (!state.advisories.length) {
-    box.innerHTML = `<div class="cve-card-clean">No known advisories matched in current scan. Run "Check Live CVEs (OSV.dev)" for real-time lookup.</div>`;
+    box.innerHTML = `<div class="cve-card-clean">No known advisories matched in current scan. Run "Check Live CVEs (OSV.dev)" for a real-time lookup.</div>`;
     return;
   }
 
@@ -457,13 +449,13 @@ function renderAdvisories() {
     .map((adv, idx) => `
       <div class="cve-card">
         <div class="cve-head">
-          <span class="cve-id mono">${escapeHtml(adv.id)} — ${escapeHtml(adv.component)}@${escapeHtml(adv.version)}</span>
-          <span class="pill pill-fail">${escapeHtml(adv.severity || "ADVISORY")}</span>
+          <span class="cve-id mono">${escapeHtml(adv.id)} &middot; ${escapeHtml(adv.component)}@${escapeHtml(adv.version)}</span>
+          <span class="pill pill-fail">${escapeHtml(adv.severity || "Advisory")}</span>
         </div>
         <div class="cve-desc">${escapeHtml(adv.summary)}</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-danger-soft" data-escalate-idx="${idx}">Draft 24h Article 14 Early Warning</button>
-          ${adv.url ? `<a class="btn btn-sm btn-outline" href="${escapeHtml(adv.url)}" target="_blank" rel="noopener noreferrer">View on OSV.dev</a>` : ""}
+          <button class="btn-danger-pill" type="button" data-escalate-idx="${idx}">Draft 24h Article 14 Early Warning</button>
+          ${adv.url ? `<a class="btn-ghost-sm" style="text-decoration:none;" href="${escapeHtml(adv.url)}" target="_blank" rel="noopener noreferrer">View on OSV.dev</a>` : ""}
         </div>
       </div>
     `)
@@ -527,7 +519,6 @@ function renderComponentsTable(filterText) {
     .join("");
 }
 
-/* Live OSV.dev Lookup */
 async function checkLiveOsv() {
   if (!state.sbomParsed) return;
   const statusEl = document.getElementById("osvStatus");
@@ -552,7 +543,7 @@ async function checkLiveOsv() {
 
   btn.disabled = true;
   btn.textContent = "Querying OSV.dev...";
-  statusEl.textContent = `Querying https://api.osv.dev/v1/querybatch for ${queries.length} components...`;
+  statusEl.textContent = `Querying api.osv.dev for ${queries.length} components...`;
 
   try {
     const resp = await fetch("https://api.osv.dev/v1/querybatch", {
@@ -571,8 +562,8 @@ async function checkLiveOsv() {
           id: v.id,
           component: comp.name,
           version: comp.version,
-          severity: "LIVE OSV MATCH",
-          summary: v.summary || `OSV advisory ${v.id} affecting ${comp.name}@${comp.version}. Click View on OSV.dev for full technical details.`,
+          severity: "Live OSV Match",
+          summary: v.summary || `OSV advisory ${v.id} affecting ${comp.name}@${comp.version}. Open OSV.dev link for complete details.`,
           url: `https://osv.dev/vulnerability/${encodeURIComponent(v.id)}`
         });
       });
@@ -582,20 +573,19 @@ async function checkLiveOsv() {
       state.advisories = liveHits;
       statusEl.textContent = `Live OSV.dev scan complete: ${liveHits.length} advisories returned.`;
     } else if (state.advisories.length) {
-      statusEl.textContent = `Live OSV.dev queried ${queries.length} packages (generic C/C++ firmware PURLs often track under NVD/CPE; retaining ${state.advisories.length} matched baseline advisories).`;
+      statusEl.textContent = `Queried ${queries.length} packages via OSV.dev (generic C/C++ firmware PURLs track under NVD/CPE; retaining ${state.advisories.length} baseline advisories).`;
     } else {
-      statusEl.textContent = `Live OSV.dev scan complete: 0 advisories found for ${queries.length} components.`;
+      statusEl.textContent = `Live OSV.dev scan complete: 0 advisories returned for ${queries.length} components.`;
     }
     renderAdvisories();
   } catch (err) {
-    statusEl.textContent = `Live OSV.dev request could not reach API (${err.message}). Displaying local baseline checks.`;
+    statusEl.textContent = `Could not reach OSV.dev (${err.message}). Displaying local baseline advisories.`;
   } finally {
     btn.disabled = false;
     btn.textContent = "Check Live CVEs (OSV.dev)";
   }
 }
 
-/* Article 14 Workbench */
 function setAwareNow() {
   const now = new Date();
   const isoLocal = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -616,7 +606,7 @@ function getArticle14Payload() {
   const states = Array.from(document.querySelectorAll("#memberStates input:checked")).map((i) => i.value);
 
   return {
-    schema: "eu-cra-article-14-enisa-srp-draft/v1",
+    schema: "eu-cra-article-14-enisa-srp/v1",
     regulation: "Regulation (EU) 2024/2847",
     notification_stage: document.getElementById("fStage").value,
     generated_at_utc: new Date().toISOString(),
@@ -653,7 +643,6 @@ async function updateArticle14Preview() {
   document.getElementById("art14Hash").textContent = hash;
 }
 
-/* Classifier & EU SECURE Grant */
 function updateClassifier() {
   const cat = document.getElementById("cCategory").value;
   const harm = document.getElementById("cHarmonized").value === "yes";
@@ -667,32 +656,28 @@ function updateClassifier() {
 
   if (cat === "default") {
     badge.textContent = "DEFAULT CATEGORY (~90% of Products with Digital Elements)";
-    badge.style.background = "#ecfdf5";
-    badge.style.color = "#047857";
-    badge.style.borderColor = "#a7f3d0";
+    badge.style.background = "#e6f4ea";
+    badge.style.color = "#137333";
     outRoute.textContent = "Module A (Internal Control / Self-Assessment) — Annex VII Technical File + EU Declaration of Conformity.";
     outNotified.textContent = "No — Self-assessment permitted directly by manufacturer.";
   } else if (cat.startsWith("class1")) {
     badge.textContent = "IMPORTANT PRODUCT — CLASS I (Annex III, Part I)";
-    badge.style.background = "#fffbeb";
-    badge.style.color = "#b45309";
-    badge.style.borderColor = "#fde68a";
+    badge.style.background = "#fef7e0";
+    badge.style.color = "#b06000";
     outRoute.textContent = harm
       ? "Module A (Self-Assessment) permitted ONLY when Harmonized European Standards (hEN) are fully applied."
       : "Third-Party Conformity Assessment required: EU-Type Examination (Module B+C) or Full Quality Assurance (Module H).";
     outNotified.textContent = harm ? "No (if full harmonized standards applied)" : "Yes — Notified Body required";
   } else if (cat.startsWith("class2")) {
     badge.textContent = "IMPORTANT PRODUCT — CLASS II (Annex III, Part II)";
-    badge.style.background = "#fef2f2";
-    badge.style.color = "#b91c1c";
-    badge.style.borderColor = "#fecaca";
+    badge.style.background = "#fce8e6";
+    badge.style.color = "#c5221f";
     outRoute.textContent = "Mandatory Third-Party Assessment: EU-Type Examination (Module B+C) or Full Quality Assurance (Module H).";
     outNotified.textContent = "Yes — Mandatory Notified Body involvement regardless of harmonized standards.";
   } else {
     badge.textContent = "CRITICAL PRODUCT (Annex IV)";
-    badge.style.background = "#fef2f2";
-    badge.style.color = "#b91c1c";
-    badge.style.borderColor = "#fecaca";
+    badge.style.background = "#fce8e6";
+    badge.style.color = "#c5221f";
     outRoute.textContent = "European Cybersecurity Certification Scheme (EUCC / CSA) at Assurance Level Substantial or High.";
     outNotified.textContent = "Yes — Accredited Certification Body required.";
   }
@@ -700,7 +685,7 @@ function updateClassifier() {
   outSupport.textContent =
     years < 5
       ? `${years} years selected — WARNING: CRA Article 13(8) mandates a minimum 5-year support period unless product lifetime is objectively shorter.`
-      : `${years} years active vulnerability handling & free security updates (meets CRA 5-year floor).`;
+      : `${years} years active vulnerability handling & security updates (meets CRA 5-year statutory floor).`;
 
   const grant = Math.min(30000, Math.round(budget * 0.5));
   const net = Math.max(0, budget - grant);
@@ -709,7 +694,6 @@ function updateClassifier() {
   document.getElementById("gNet").textContent = `EUR ${net.toLocaleString("en-US")}`;
 }
 
-/* Annex VII Builder */
 function initAnnexForClient(clientKey) {
   const profile = CLIENT_PROFILES[clientKey];
   state.annexState = ANNEX_VII_SECTIONS.map((sec, idx) => ({
@@ -743,7 +727,7 @@ async function renderAnnexList() {
       const badgeCls =
         sec.status === "ready" ? "pill-pass" : sec.status === "in_progress" ? "pill-warn" : "pill-fail";
       const badgeLbl =
-        sec.status === "ready" ? "AUDIT-READY" : sec.status === "in_progress" ? "IN PROGRESS" : "MISSING";
+        sec.status === "ready" ? "Audit-Ready" : sec.status === "in_progress" ? "In Progress" : "Missing";
       return `
         <div class="annex-item">
           <div class="annex-head">
@@ -759,7 +743,7 @@ async function renderAnnexList() {
               <option value="in_progress" ${sec.status === "in_progress" ? "selected" : ""}>In Progress</option>
               <option value="ready" ${sec.status === "ready" ? "selected" : ""}>Audit-Ready</option>
             </select>
-            <input type="text" data-annex-note="${idx}" value="${escapeHtml(sec.evidenceNote)}" placeholder="Document link, ticket ref, or consultant audit note..." />
+            <input type="text" data-annex-note="${idx}" value="${escapeHtml(sec.evidenceNote)}" placeholder="Document link, ticket ref, or compliance note..." />
           </div>
         </div>
       `;
@@ -796,11 +780,41 @@ function applyClientProfile(clientKey) {
   initAnnexForClient(clientKey);
 }
 
-/* Wire Everything */
+function buildInquiryMailto() {
+  const orgType = document.getElementById("mOrgType").value;
+  const company = document.getElementById("mCompany").value.trim() || "(Your Company)";
+  const scope = document.getElementById("mScope").value;
+  const pipeline = document.getElementById("mPipeline").value;
+  const notes = document.getElementById("mNotes").value.trim() || "Interested in a 14-day tailored pilot / walkthrough.";
+
+  const subject = `CRA Desk Onboarding Inquiry - ${company}`;
+  const body =
+    `Hi CRA Desk team,\n\n` +
+    `We would like to discuss onboarding / a 14-day pilot for EU Cyber Resilience Act compliance.\n\n` +
+    `Organization Type: ${orgType}\n` +
+    `Company & Country: ${company}\n` +
+    `Scope: ${scope}\n` +
+    `Integration Focus: ${pipeline}\n` +
+    `Notes: ${notes}\n`;
+
+  return {
+    subject,
+    body,
+    href: `mailto:xity4uu@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  };
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  initTabs();
   updateCeCountdown();
   setAwareNow();
+
+  // Tabs & Top-nav Jump Links
+  document.querySelectorAll(".tab-pill").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+  document.querySelectorAll("[data-jump-tab]").forEach((link) => {
+    link.addEventListener("click", () => switchTab(link.dataset.jumpTab));
+  });
 
   // Client Switcher
   document.getElementById("clientSelect").addEventListener("change", (e) => {
@@ -810,12 +824,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // SBOM Upload & Drag-Drop
   const dropZone = document.getElementById("dropZone");
   const fileInput = document.getElementById("sbomFileInput");
-
   dropZone.addEventListener("click", () => fileInput.click());
   dropZone.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") fileInput.click();
   });
-
   dropZone.addEventListener("dragover", (e) => {
     e.preventDefault();
     dropZone.classList.add("drag-over");
@@ -827,7 +839,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const file = e.dataTransfer.files[0];
     if (file) handleSbomFile(file);
   });
-
   fileInput.addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (file) handleSbomFile(file);
@@ -852,7 +863,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("btnCheckOsv").addEventListener("click", checkLiveOsv);
 
-  document.getElementById("btnExportCsaf").addEventListener("click", async () => {
+  // CSAF 2.0 VEX JSON Export
+  document.getElementById("btnExportCsaf").addEventListener("click", () => {
     if (!state.sbomParsed) return;
     const profile = CLIENT_PROFILES[state.clientKey];
     const nowIso = new Date().toISOString();
@@ -873,7 +885,7 @@ document.addEventListener("DOMContentLoaded", () => {
           initial_release_date: nowIso,
           current_release_date: nowIso,
           generator: {
-            engine: { name: "CRA Desk Prototype", version: "0.2.0" },
+            engine: { name: "CRA Desk Compliance Engine", version: "1.0.0" },
             date: nowIso
           }
         },
@@ -912,68 +924,12 @@ document.addEventListener("DOMContentLoaded", () => {
           ids: [{ system_name: "OSV", text: adv.id }],
           title: `${adv.id} in ${adv.component}@${adv.version}`,
           notes: [{ category: "summary", text: adv.summary }],
-          product_status: {
-            under_investigation: [pid]
-          },
-          threats: [
-            {
-              category: "impact",
-              details: `CRA Article 14 triage pending (Severity: ${adv.severity || "TBD"})`
-            }
-          ]
+          product_status: { under_investigation: [pid] },
+          threats: [{ category: "impact", details: `CRA Article 14 triage pending (Severity: ${adv.severity || "TBD"})` }]
         };
       })
     };
     downloadJson(`cra-csaf-2.0-vex-${Date.now()}.json`, csafDoc);
-  });
-
-  // White-Label Agency Preview Toggle
-  const wlToggle = document.getElementById("btnWhiteLabelToggle");
-  const wlBar = document.getElementById("wlBar");
-  const wlInput = document.getElementById("wlAgencyInput");
-  const wlColor = document.getElementById("wlColorInput");
-  const wlReset = document.getElementById("wlResetBtn");
-
-  wlToggle.addEventListener("click", () => {
-    wlBar.classList.toggle("hidden");
-    if (!wlBar.classList.contains("hidden")) wlInput.focus();
-  });
-
-  wlInput.addEventListener("input", () => {
-    const val = wlInput.value.trim();
-    document.getElementById("brandNameText").textContent = val || "CRA Desk";
-    document.getElementById("brandBadgeText").textContent = val ? "White-Label Client Portal" : "Consultancy Prototype";
-    const initials = val
-      ? val
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((w) => w[0]?.toUpperCase() || "")
-          .join("")
-      : "CRA";
-    document.getElementById("brandMark").textContent = initials || "CRA";
-  });
-
-  wlColor.addEventListener("input", () => {
-    document.documentElement.style.setProperty("--cobalt", wlColor.value);
-    document.documentElement.style.setProperty("--cobalt-hover", wlColor.value);
-  });
-
-  wlReset.addEventListener("click", () => {
-    wlInput.value = "";
-    wlColor.value = "#1d4ed8";
-    document.getElementById("brandNameText").textContent = "CRA Desk";
-    document.getElementById("brandBadgeText").textContent = "Consultancy Prototype";
-    document.getElementById("brandMark").textContent = "CRA";
-    document.documentElement.style.setProperty("--cobalt", "#1d4ed8");
-    document.documentElement.style.setProperty("--cobalt-hover", "#1e40af");
-  });
-
-  // Copy Pilot Email Button
-  document.getElementById("btnCopyPilotEmail").addEventListener("click", async () => {
-    await navigator.clipboard.writeText("xity4uu@gmail.com");
-    const b = document.getElementById("btnCopyPilotEmail");
-    b.textContent = "Copied: xity4uu@gmail.com";
-    setTimeout(() => (b.textContent = "Copy Email: xity4uu@gmail.com"), 1800);
   });
 
   document.getElementById("btnExportSbomAudit").addEventListener("click", () => {
@@ -1005,13 +961,12 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("fSummary").value =
       "Active scanning and exploitation attempts targeting exposed SSH management port (Dropbear 2022.83) across industrial gateway installations in DE/AT/NL.";
     document.getElementById("fMitigation").value =
-      "Emergency advisory issued to disable WAN SSH access; Dropbear 2024.84 patch verified and queued for signed OTA rollout.";
+      "Immediate advisory issued to restrict WAN SSH access; signed Dropbear 2024.84 patch verified and queued for staged OTA rollout.";
     updateArticle14Preview();
   });
 
   document.getElementById("btnCopyArt14").addEventListener("click", async () => {
-    const txt = document.getElementById("art14Preview").textContent;
-    await navigator.clipboard.writeText(txt);
+    await navigator.clipboard.writeText(document.getElementById("art14Preview").textContent);
     const btn = document.getElementById("btnCopyArt14");
     btn.textContent = "Copied";
     setTimeout(() => (btn.textContent = "Copy JSON"), 1400);
@@ -1049,7 +1004,87 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("btnPrintAnnex7").addEventListener("click", () => window.print());
 
-  // Initialize default profile and pre-load sample SBOM so visitors immediately see live working value
+  // White-Label Agency Preview
+  const wlToggle = document.getElementById("btnWhiteLabelToggle");
+  const wlBar = document.getElementById("wlBar");
+  const wlInput = document.getElementById("wlAgencyInput");
+  const wlColor = document.getElementById("wlColorInput");
+  const wlReset = document.getElementById("wlResetBtn");
+
+  wlToggle.addEventListener("click", () => {
+    wlBar.classList.toggle("hidden");
+    if (!wlBar.classList.contains("hidden")) wlInput.focus();
+  });
+
+  wlInput.addEventListener("input", () => {
+    const val = wlInput.value.trim();
+    document.getElementById("brandNameText").textContent = val || "CRA Desk";
+    document.getElementById("brandBadgeText").textContent = val ? "Partner Portal" : "EU 2024/2847";
+    if (val) {
+      const initials = val.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("");
+      document.getElementById("brandMark").textContent = initials || "CR";
+    } else {
+      document.getElementById("brandMark").innerHTML = DEFAULT_BRAND_SVG;
+    }
+  });
+
+  wlColor.addEventListener("input", () => {
+    document.documentElement.style.setProperty("--accent", wlColor.value);
+    document.documentElement.style.setProperty("--accent-hover", wlColor.value);
+  });
+
+  wlReset.addEventListener("click", () => {
+    wlInput.value = "";
+    wlColor.value = "#1a73e8";
+    document.getElementById("brandNameText").textContent = "CRA Desk";
+    document.getElementById("brandBadgeText").textContent = "EU 2024/2847";
+    document.getElementById("brandMark").innerHTML = DEFAULT_BRAND_SVG;
+    document.documentElement.style.setProperty("--accent", "#1a73e8");
+    document.documentElement.style.setProperty("--accent-hover", "#1557b0");
+  });
+
+  // Onboarding Modal Wiring
+  const modal = document.getElementById("pilotModal");
+  const openModal = () => {
+    modal.classList.remove("hidden");
+    updateInquiryHref();
+  };
+  const closeModal = () => modal.classList.add("hidden");
+
+  ["btnOpenModalNav", "btnOpenModalHero", "btnOpenModalFooter"].forEach((id) => {
+    document.getElementById(id).addEventListener("click", openModal);
+  });
+  document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  function updateInquiryHref() {
+    const { href } = buildInquiryMailto();
+    document.getElementById("btnSendInquiry").setAttribute("href", href);
+  }
+
+  ["mOrgType", "mCompany", "mScope", "mPipeline", "mNotes"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", updateInquiryHref);
+    document.getElementById(id).addEventListener("change", updateInquiryHref);
+  });
+
+  document.getElementById("btnCopyInquiry").addEventListener("click", async () => {
+    const { subject, body } = buildInquiryMailto();
+    await navigator.clipboard.writeText(`To: xity4uu@gmail.com\nSubject: ${subject}\n\n${body}`);
+    const b = document.getElementById("btnCopyInquiry");
+    b.textContent = "Copied to Clipboard";
+    setTimeout(() => (b.textContent = "Copy Brief to Clipboard"), 1600);
+  });
+
+  document.getElementById("btnCopyPilotEmail").addEventListener("click", async () => {
+    await navigator.clipboard.writeText("xity4uu@gmail.com");
+    const b = document.getElementById("btnCopyPilotEmail");
+    b.textContent = "Copied: xity4uu@gmail.com";
+    setTimeout(() => (b.textContent = "Copy Email: xity4uu@gmail.com"), 1800);
+  });
+
+  // Init live sample workspace
   applyClientProfile("alpen");
   loadSbomObject(SAMPLE_CYCLONEDX, true);
 });
