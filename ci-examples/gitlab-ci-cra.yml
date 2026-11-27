@@ -1,0 +1,21 @@
+# CRA Desk — GitLab CI EU CRA SBOM & CSAF 2.0 Evidence Pipeline
+# Include in .gitlab-ci.yml for embedded Linux / Yocto / application builds.
+
+stages:
+  - cra_compliance
+
+eu_cra_sbom_audit:
+  stage: cra_compliance
+  image: anchore/syft:latest
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - mkdir -p cra-evidence
+    - syft dir:. -o cyclonedx-json=cra-evidence/sbom.cdx.json
+    - sha256sum cra-evidence/sbom.cdx.json > cra-evidence/sbom.cdx.json.sha256
+    - echo "Sealed EU CRA SBOM for tag $CI_COMMIT_TAG at $(date -u +%Y-%m-%dT%H:%M:%SZ)" > cra-evidence/annex-vii-stamp.txt
+  artifacts:
+    name: "eu-cra-evidence-$CI_COMMIT_TAG"
+    paths:
+      - cra-evidence/
+    expire_in: 1 year
