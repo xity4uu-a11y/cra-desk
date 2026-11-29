@@ -781,16 +781,18 @@ function applyClientProfile(clientKey) {
 }
 
 function buildInquiryMailto() {
+  const plan = document.getElementById("mPlan")?.value || "14-Day Guided Pilot (EUR 0)";
   const orgType = document.getElementById("mOrgType").value;
   const company = document.getElementById("mCompany").value.trim() || "(Your Company)";
   const scope = document.getElementById("mScope").value;
   const pipeline = document.getElementById("mPipeline").value;
   const notes = document.getElementById("mNotes").value.trim() || "Interested in a 14-day tailored pilot / walkthrough.";
 
-  const subject = `CRA Desk Onboarding Inquiry - ${company}`;
+  const subject = `CRA Desk Inquiry (${plan.split(" (")[0]}) - ${company}`;
   const body =
     `Hi CRA Desk team,\n\n` +
     `We would like to discuss onboarding / a 14-day pilot for EU Cyber Resilience Act compliance.\n\n` +
+    `Selected Plan: ${plan}\n` +
     `Organization Type: ${orgType}\n` +
     `Company & Country: ${company}\n` +
     `Scope: ${scope}\n` +
@@ -1043,16 +1045,22 @@ document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.style.setProperty("--accent-hover", "#1557b0");
   });
 
-  // Onboarding Modal Wiring
+  // Onboarding Modal & Pricing Plan Wiring
   const modal = document.getElementById("pilotModal");
-  const openModal = () => {
+  const openModal = (selectedPlan) => {
+    if (selectedPlan && document.getElementById("mPlan")) {
+      document.getElementById("mPlan").value = selectedPlan;
+    }
     modal.classList.remove("hidden");
     updateInquiryHref();
   };
   const closeModal = () => modal.classList.add("hidden");
 
   ["btnOpenModalNav", "btnOpenModalHero", "btnOpenModalFooter"].forEach((id) => {
-    document.getElementById(id).addEventListener("click", openModal);
+    document.getElementById(id).addEventListener("click", () => openModal());
+  });
+  document.querySelectorAll("[data-select-plan]").forEach((btn) => {
+    btn.addEventListener("click", () => openModal(btn.dataset.selectPlan));
   });
   document.getElementById("btnCloseModal").addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => {
@@ -1064,9 +1072,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("btnSendInquiry").setAttribute("href", href);
   }
 
-  ["mOrgType", "mCompany", "mScope", "mPipeline", "mNotes"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", updateInquiryHref);
-    document.getElementById(id).addEventListener("change", updateInquiryHref);
+  ["mPlan", "mOrgType", "mCompany", "mScope", "mPipeline", "mNotes"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", updateInquiryHref);
+    el.addEventListener("change", updateInquiryHref);
   });
 
   document.getElementById("btnCopyInquiry").addEventListener("click", async () => {

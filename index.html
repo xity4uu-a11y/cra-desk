@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Google-clean white sticky navigation -->
@@ -33,7 +33,7 @@
         <a href="#workbench" data-jump-tab="article14">Article 14</a>
         <a href="#workbench" data-jump-tab="classifier">Grant &amp; Scope</a>
         <a href="#workbench" data-jump-tab="annex7">Annex VII</a>
-        <a href="#why-managed">Why CRA Desk</a>
+        <a href="#pricing">Pricing</a>
       </nav>
 
       <div class="nav-actions">
@@ -534,6 +534,61 @@
     </div>
   </section>
 
+  <!-- Transparent EU SME & Partner Pricing Section -->
+  <section id="pricing" class="pricing-section">
+    <div class="container">
+      <div class="section-intro">
+        <div class="eyebrow-blue">Transparent EU SME &amp; Partner Plans</div>
+        <h2>Priced for European hardware teams and consultancies — not EUR 100k enterprise suites</h2>
+        <p>Start with a zero-obligation 14-day guided pilot. Eligible SME manufacturers can co-fund 50% of annual readiness tooling under the EU SECURE &euro;30,000 cascade grant.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-tier">Zero-Obligation Evaluation</div>
+          <h3>14-Day Guided Pilot</h3>
+          <div class="price-amount">&euro;0 <span>/ 14 days</span></div>
+          <p class="price-desc">Validate CRA Desk on one real CycloneDX or SPDX firmware SBOM before committing to a workspace.</p>
+          <ul class="clean-bullets">
+            <li>Live BSI TR-03183-2 mandatory field gap report on your real SBOM</li>
+            <li>Ready-to-use GitHub Actions or GitLab CI CycloneDX pipeline template</li>
+            <li>Sample OASIS CSAF 2.0 VEX + 24h ENISA SRP JSON dry-run</li>
+            <li>100% browser-local execution — zero proprietary BOMs uploaded</li>
+          </ul>
+          <button class="btn-pill btn-pill-outline btn-block" type="button" data-select-plan="14-Day Guided Pilot (EUR 0)">Start 14-Day Free Pilot</button>
+        </div>
+
+        <div class="price-card price-card-featured">
+          <div class="price-tier tag-blue">Most Popular &middot; Hardware &amp; IoT OEMs</div>
+          <h3>Hardware OEM Desk</h3>
+          <div class="price-amount">&euro;490 <span>/ month (&euro;4,900/yr)</span></div>
+          <p class="price-desc">Built for EU embedded, industrial IoT, robotics, smart-energy &amp; network hardware manufacturers (up to 5 product lines).</p>
+          <ul class="clean-bullets">
+            <li>Continuous Yocto, Buildroot, GitHub &amp; GitLab CI SBOM ingestion</li>
+            <li>Automated BSI TR-03183-2 scoring, live OSV CVE &amp; CSAF 2.0 VEX export</li>
+            <li>24h / 72h / 14d ENISA SRP + national CSIRT routing workbench</li>
+            <li>10-year SHA-256 sealed Annex VII dossier vault (EU SECURE grant eligible)</li>
+          </ul>
+          <button class="btn-pill btn-pill-primary btn-block" type="button" data-select-plan="Hardware OEM Desk (EUR 490/mo or EUR 4,900/yr)">Request OEM Onboarding</button>
+        </div>
+
+        <div class="price-card">
+          <div class="price-tier">Boutique Security &amp; IEC 62443 Firms</div>
+          <h3>Consultancy White-Label Partner</h3>
+          <div class="price-amount">&euro;1,250 <span>/ month (up to 25 SME clients)</span></div>
+          <p class="price-desc">Deliver branded CRA readiness, continuous SBOM monitoring, and Article 14 playbooks under your consultancy’s own brand.</p>
+          <ul class="clean-bullets">
+            <li>Full white-label portal with your consultancy logo, name &amp; brand accent</li>
+            <li>Up to 25 separate SME client workspaces &amp; branded audit exports</li>
+            <li>Zero-upload browser-local architecture for strict client NDAs</li>
+            <li>Direct schema updates for BSI TR-03183, ENISA SRP &amp; CEN-CENELEC hENs</li>
+          </ul>
+          <button class="btn-pill btn-pill-outline btn-block" type="button" data-select-plan="Consultancy White-Label Partner (EUR 1,250/mo - up to 25 SME clients)">Book White-Label Partner Pilot</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Clean Enterprise CTA Band -->
   <section class="cta-band">
     <div class="container cta-inner">
@@ -573,6 +628,15 @@
       </div>
 
       <div class="modal-body form-stack">
+        <label class="field">
+          <span>Selected Plan / Pilot</span>
+          <select id="mPlan">
+            <option value="14-Day Guided Pilot (EUR 0)">14-Day Guided Pilot (EUR 0)</option>
+            <option value="Hardware OEM Desk (EUR 490/mo or EUR 4,900/yr)">Hardware OEM Desk (EUR 490/mo or EUR 4,900/yr)</option>
+            <option value="Consultancy White-Label Partner (EUR 1,250/mo - up to 25 SME clients)">Consultancy White-Label Partner (EUR 1,250/mo - up to 25 SME clients)</option>
+          </select>
+        </label>
+
         <div class="field-2">
           <label class="field">
             <span>Organization Type</span>
@@ -622,6 +686,6 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
